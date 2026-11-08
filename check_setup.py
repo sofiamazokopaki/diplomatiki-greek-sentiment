@@ -16,7 +16,7 @@ def check(cond, good, bad):
 
 
 print("1. Αρχεία κώδικα")
-for f in ["src/prompts.py", "src/labels.py", "src/providers.py", "src/run_api.py", "src/evaluate.py"]:
+for f in ["src/prompts.py", "src/labels.py", "src/providers.py", "src/run_api.py", "src/evaluate.py", "src/prepare_data.py"]:
     check(Path(f).exists(), f, f"λείπει το {f}")
 dupes = [p.name for p in Path(".").rglob("*") if "(1)" in p.name or "(2)" in p.name]
 check(not dupes, "κανένα διπλό αρχείο με «(1)»", f"διπλά αρχεία: {', '.join(dupes)}")
@@ -45,7 +45,7 @@ for k in ["OPENAI_API_KEY", "GEMINI_API_KEY", "JEV_API_KEY"]:
           f"{k}: λείπει ή έχει μη λατινικούς χαρακτήρες/κενά")
 
 print("4. Βιβλιοθήκες")
-for mod in ["pandas", "openai", "google.genai", "requests", "dotenv"]:
+for mod in ["pandas", "openpyxl", "openai", "google.genai", "requests", "dotenv"]:
     try:
         __import__(mod)
         check(True, mod, "")
@@ -55,6 +55,10 @@ for mod in ["pandas", "openai", "google.genai", "requests", "dotenv"]:
 print("5. Δεδομένα")
 data = Path("data/dokimastika_posts.csv")
 check(data.exists(), str(data), f"λείπει το {data}")
+raw = sorted(Path("data/raw").glob("*.xlsx"))
+check(len(raw) > 0, f"data/raw: {len(raw)} αρχεία Excel", "data/raw: δεν υπάρχουν αρχεία Excel")
+if Path("data/dataset.csv").exists():
+    print("  ✔ data/dataset.csv υπάρχει")
 
 print("6. Δοκιμή της διαδικασίας με ψεύτικο μοντέλο (χωρίς κλήσεις)")
 if data.exists():

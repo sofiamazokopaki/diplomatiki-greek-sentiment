@@ -1,4 +1,4 @@
-# Οδηγός του κώδικα (εκδοχή 1, 8/11/2026)
+# Οδηγός του κώδικα (εκδοχή 2, 8/11/2026)
 
 ## Η ιδέα
 Κάθε μοντέλο τρέχει **μία φορά** και γράφει τις προβλέψεις του σε ένα αρχείο στο `data/preds`.
@@ -12,6 +12,7 @@
 | `src/providers.py` | OpenAI, Gemini, jev (και ένα ψεύτικο μοντέλο για δοκιμές). Εδώ είναι και οι τιμές |
 | `src/run_api.py` | Τρέχει ένα μοντέλο με ένα prompt σε ένα κομμάτι των δεδομένων → `data/preds` |
 | `src/evaluate.py` | Μετρικές από τα αρχεία προβλέψεων |
+| `src/prepare_data.py` | Από τις εξαγωγές (`data/raw/*.xlsx`) στο καθαρό `data/dataset.csv`, με διαχωρισμό ανά χρονικό παράθυρο και αναφορά στο `data/prepare_report.md` |
 | `check_setup.py` | Ελέγχει ότι όλα είναι στη θέση τους (χωρίς κόστος) |
 
 ## Prompts
@@ -27,6 +28,7 @@
 ## Εντολές (πάντα από τον φάκελο diplomatiki)
 ```
 python check_setup.py
+python src/prepare_data.py
 python src/run_api.py --model gemini --prompt zs_el_full --data data/dokimastika_posts.csv --split train
 python src/evaluate.py --data data/dokimastika_posts.csv --split train
 python src/evaluate.py --data data/dokimastika_posts.csv --split train --pair openai__zs_el_full gemini__zs_el_full
@@ -45,3 +47,12 @@ tokens_thought, latency_s, cost_usd, model, model_version, prompt, with_parent, 
 2. Τα εμπορικά μοντέλα τρέχουν σε validation και test.
 3. Οι 2 πρώτες κλήσεις κάθε εκτέλεσης είναι προθέρμανση και δεν καταγράφονται.
 4. Τιμές με `verified: False` στο `providers.py` επαληθεύονται πριν τα τελικά νούμερα. Η τιμή του jev λείπει.
+
+## Δεδομένα (Φάση 2)
+- Είσοδος: οι έξι εξαγωγές στο `data/raw/` (ποτέ στο GitHub).
+- Καθαρισμός: μόνο ελληνικά, χωρίς retweets, χωρίς ετικέτα έξω, τίτλος μπροστά στα άρθρα, κόψιμο στους ~1.000 χαρακτήρες,
+  @ονόματα → @user, links → <link>, email → <email>, διπλά έξω (και αναδημοσιεύσεις του ίδιου άρθρου), κρατιέται η παλιότερη εμφάνιση.
+- Διαχωρισμός ανά χρονικό παράθυρο: πριν τις 1/6/2026 → train· μετά → validation (1.000) και test, τυχαία και ισόποσα ανά πρόσωπο
+  και ετικέτα (σπόρος 42). Κανένα κείμενο του validation/test δεν υπάρχει στο train.
+- Ο στόχος (`target`) είναι το Tracker, διορθωμένο αν έχει λατινικά γράμματα μέσα σε ελληνικό όνομα.
+- Στήλη `phenomenon`: `greeklish_candidate` για αναρτήσεις χωρίς ελληνικά γράμματα (να ελεγχθούν με το χέρι).
