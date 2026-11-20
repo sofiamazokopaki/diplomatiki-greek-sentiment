@@ -49,6 +49,8 @@ PROMPTS = {
     # Το βασικό prompt για τα πραγματικά δεδομένα (Mentionlytics, ετικέτες ελεγμένες από άνθρωπο).
     # Κρίνει τη στάση απέναντι στον στόχο (πρόσωπο, κόμμα, οργανισμός ή θέμα), όχι τη γενική διάθεση.
     # Ίδια δομή και ίδιοι κανόνες με το zs_el_full, συν τρεις κανόνες για τον στόχο (20/11/2026).
+    # v2: ο κανόνας για τις ειδήσεις ακολουθεί τη λογική των ετικετών (μέτρα/επιτυχίες → positive).
+    # Η v1 (ειδήσεις → neutral) κρατιέται ως zs_el_target_v1: σε 100 του validation έβγαζε 33/39 θετικά ως neutral.
     "zs_el_target": {
         "system": """Είσαι σύστημα ανάλυσης συναισθήματος για αναρτήσεις social media και ειδησεογραφικών sites στα ελληνικά. Θα σου δοθεί μια ανάρτηση και ο στόχος στον οποίο αναφέρεται (πρόσωπο, κόμμα, οργανισμός ή θέμα).
 
@@ -61,7 +63,7 @@ PROMPTS = {
 - Κρίνε τη στάση απέναντι στον συγκεκριμένο στόχο, όχι τη γενική διάθεση του κειμένου.
 - Ο στόχος μπορεί να αναφέρεται με το όνομά του, με την ιδιότητά του (π.χ. «ο δήμαρχος», «η υπουργός») ή με τον λογαριασμό του. Για ένα υπουργείο μετράει και η στάση απέναντι στον υπουργό του.
 - Τα σχόλια και οι απαντήσεις σε αναρτήσεις του στόχου συνήθως απευθύνονται σε αυτόν («εσείς», «σας»).
-- Μια είδηση είναι positive ή negative μόνο αν παρουσιάζει τον στόχο ευνοϊκά ή δυσμενώς. Η απλή αναφορά σε δράσεις, δηλώσεις ή συναντήσεις του είναι neutral.
+- Σε ειδήσεις: μέτρα, ανακοινώσεις, πρωτοβουλίες ή επιτυχίες του στόχου με όφελος για τους πολίτες είναι positive. Επικρίσεις, προβλήματα, αποτυχίες ή συγκρούσεις του στόχου είναι negative. Neutral είναι μόνο όσα δεν έχουν καμία αξιολογική χροιά για τον στόχο (π.χ. πρόγραμμα, απλή αναφορά του ονόματος).
 
 Απάντησε μόνο με μία λέξη: positive, negative ή neutral.""",
         "user": "Στόχος: {target}\nΑνάρτηση: {text}",
@@ -77,8 +79,9 @@ PROMPTS = {
                 "Ο στόχος μπορεί να αναφέρεται με το όνομά του, με την ιδιότητά του (π.χ. «ο δήμαρχος», «η υπουργός») ή με τον λογαριασμό του. "
                 "Για ένα υπουργείο μετράει και η στάση απέναντι στον υπουργό του. "
                 "Τα σχόλια και οι απαντήσεις σε αναρτήσεις του στόχου συνήθως απευθύνονται σε αυτόν («εσείς», «σας»). "
-                "Μια είδηση είναι θετική ή αρνητική μόνο αν παρουσιάζει τον στόχο ευνοϊκά ή δυσμενώς. "
-                "Η απλή αναφορά σε δράσεις, δηλώσεις ή συναντήσεις του είναι ουδέτερη."),
+                "Σε ειδήσεις: μέτρα, ανακοινώσεις, πρωτοβουλίες ή επιτυχίες του στόχου με όφελος για τους πολίτες είναι θετικά. "
+                "Επικρίσεις, προβλήματα, αποτυχίες ή συγκρούσεις του στόχου είναι αρνητικά. "
+                "Ουδέτερα είναι μόνο όσα δεν έχουν καμία αξιολογική χροιά για τον στόχο (π.χ. πρόγραμμα, απλή αναφορά του ονόματος)."),
             "criteria": {
                 "positive": "υποστήριξη, έπαινος, ικανοποίηση ή θετική παρουσίαση του στόχου",
                 "negative": "επίκριση, παράπονο, θυμός, απογοήτευση ή αρνητική παρουσίαση του στόχου",
@@ -101,7 +104,7 @@ Rules:
 - Judge the stance towards this specific target, not the general mood of the text.
 - The target may be referred to by name, by role (e.g. "the mayor", "the minister") or by its account. For a ministry, the stance towards its minister also counts.
 - Comments and replies to the target's own posts are usually addressed to the target ("you").
-- A news item is positive or negative only if it portrays the target favourably or unfavourably. A plain report of the target's actions, statements or meetings is neutral.
+- In news: measures, announcements, initiatives or achievements of the target that benefit citizens are positive. Criticism, problems, failures or conflicts of the target are negative. Only items with no evaluative tone towards the target (e.g. a schedule, a bare mention of the name) are neutral.
 
 Answer with one word only: positive, negative or neutral.""",
         "user": "Target: {target}\nPost: {text}",
@@ -117,6 +120,13 @@ Answer with one word only: positive, negative or neutral.""",
         "answers": {"positive": "1", "negative": "-1", "neutral": "0"},
     },
 }
+# Η πρώτη εκδοχή (20/11/2026), κρατιέται για την τεκμηρίωση.
+PROMPTS["zs_el_target_v1"] = dict(PROMPTS["zs_el_target"])
+PROMPTS["zs_el_target_v1"]["system"] = PROMPTS["zs_el_target"]["system"].replace(
+    '- Σε ειδήσεις: μέτρα, ανακοινώσεις, πρωτοβουλίες ή επιτυχίες του στόχου με όφελος για τους πολίτες είναι positive. Επικρίσεις, προβλήματα, αποτυχίες ή συγκρούσεις του στόχου είναι negative. Neutral είναι μόνο όσα δεν έχουν καμία αξιολογική χροιά για τον στόχο (π.χ. πρόγραμμα, απλή αναφορά του ονόματος).',
+    '- Μια είδηση είναι positive ή negative μόνο αν παρουσιάζει τον στόχο ευνοϊκά ή δυσμενώς. Η απλή αναφορά σε δράσεις, δηλώσεις ή συναντήσεις του είναι neutral.')
+PROMPTS["zs_el_target_v1"].pop("jev", None)
+
 PROMPTS["zs_el_target_compact"]["system"] = PROMPTS["zs_el_target"]["system"].replace(
     "Απάντησε μόνο με μία λέξη: positive, negative ή neutral.",
     "Απάντησε μόνο με έναν αριθμό: 1 για positive, -1 για negative, 0 για neutral.")
