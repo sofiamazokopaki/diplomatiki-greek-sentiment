@@ -14,8 +14,10 @@ from labels import probs_from_top_logprobs
 # Τιμές σε $ ανά εκατομμύριο tokens (είσοδος, έξοδος).
 # verified=False: η τιμή δεν έχει επαληθευτεί στον επίσημο τιμοκατάλογο. Να γίνει πριν τα τελικά νούμερα.
 PRICES = {
-    "openai": {"in": 0.20, "out": 1.25, "verified": False},
-    "gemini": {"in": 0.30, "out": 2.50, "verified": False},
+    # Επαλήθευση 20/11/2026: developers.openai.com/api/docs/models/gpt-5.4-nano (Standard, χωρίς cache/batch)
+    "openai": {"in": 0.20, "out": 1.25, "verified": True},
+    # Επαλήθευση 20/11/2026: ai.google.dev/gemini-api/docs/pricing (Standard tier· η έξοδος περιλαμβάνει τα tokens σκέψης)
+    "gemini": {"in": 0.30, "out": 2.50, "verified": True},
     "jev":    {"in": None, "out": None, "verified": False},   # να συμπληρωθεί από την κονσόλα του jev
     "dummy":  {"in": 0.0,  "out": 0.0,  "verified": True},
 }
