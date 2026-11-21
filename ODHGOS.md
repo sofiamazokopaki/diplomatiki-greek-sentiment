@@ -32,6 +32,7 @@ python check_setup.py
 python src/prepare_data.py
 python src/run_api.py --model gemini --prompt zs_el_full --data data/dokimastika_posts.csv --split train
 python src/evaluate.py --data data/dokimastika_posts.csv --split train
+python src/evaluate.py --data data/dataset.csv --split validation --no-conflicts
 python src/evaluate.py --data data/dokimastika_posts.csv --split train --pair openai__zs_el_full gemini__zs_el_full
 ```
 Αν μια εκτέλεση διακοπεί, ξανατρέχεις την ίδια εντολή και συνεχίζει από εκεί που σταμάτησε.
@@ -57,3 +58,7 @@ tokens_thought, latency_s, cost_usd, model, model_version, prompt, with_parent, 
   και ετικέτα (σπόρος 42). Κανένα κείμενο του validation/test δεν υπάρχει στο train.
 - Ο στόχος (`target`) είναι το Tracker, διορθωμένο αν έχει λατινικά γράμματα μέσα σε ελληνικό όνομα.
 - Στήλη `phenomenon`: `greeklish_candidate` για αναρτήσεις χωρίς ελληνικά γράμματα (να ελεγχθούν με το χέρι).
+- Στήλη `label_conflict`: η ανάρτηση έχει διπλά (συνήθως αναδημοσιεύσεις της ίδιας είδησης) με άλλη ετικέτα.
+  135 ομάδες από τις 751 ομάδες διπλών (18%), κυρίως στο όριο neutral/positive. Μένουν στα δεδομένα με την
+  ετικέτα της παλιότερης εμφάνισης· η αξιολόγηση δίνει νούμερα με και χωρίς αυτές (`--no-conflicts`).
+  Λίστα για έλεγχο: `data/conflicts.csv`. Στο validation η επίδραση είναι αμελητέα (macro-F1 ±0,003).

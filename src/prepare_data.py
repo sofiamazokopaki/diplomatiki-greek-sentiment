@@ -155,6 +155,14 @@ def main():
     groups = df.groupby("_key")["label"].nunique()
     conflicts = int((groups > 1).sum())
     n_dup_groups = int((df.groupby("_key").size() > 1).sum())
+    # Οι ομάδες με διαφορετικές ετικέτες, για έλεγχο με το χέρι (data/conflicts.csv, εκτός GitHub)
+    conf = df[df["_key"].isin(groups[groups > 1].index)].copy()
+    conf["group"] = conf.groupby("_key", sort=False).ngroup()
+    conf[["group", "ID", "date", "Tracker", "Channel", "label", "text"]].to_csv(
+        "data/conflicts.csv", index=False)
+    # Σήμανση: η ανάρτηση που κρατιέται έχει διπλά με άλλη ετικέτα. Μένει στα δεδομένα·
+    # η αξιολόγηση δίνει νούμερα με και χωρίς αυτές (evaluate.py --no-conflicts).
+    df["label_conflict"] = df["_key"].map(groups > 1).fillna(False).astype(bool)
     df = df.drop_duplicates("_key", keep="first")
     df = df.drop_duplicates(["_norm", "Tracker"], keep="first")
     n_nodate = int(df["date"].isna().sum())
@@ -188,7 +196,7 @@ def main():
 
     df = df.rename(columns={"ID": "id", "Channel": "channel", "Category": "category", "Keyword": "keyword"})
     out_cols = ["id", "date", "source_file", "person", "channel", "category", "target", "keyword",
-                "text", "label", "split", "phenomenon", "truncated"]
+                "text", "label", "split", "phenomenon", "truncated", "label_conflict"]
     df = df[out_cols].sort_values(["split", "date"])
     OUT.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT, index=False)
@@ -201,6 +209,8 @@ def main():
     lines += [f"| {m} | {n} |" for m, n in log]
     lines += ["", f"Ομάδες διπλών κειμένων: {n_dup_groups} · από αυτές με διαφορετική ετικέτα: {conflicts}",
               "(Ως διπλά μετρούν και αναδημοσιεύσεις του ίδιου άρθρου με άλλον τίτλο.)",
+              "Αναρτήσεις με αντιφατική ετικέτα στα διπλά τους (label_conflict) ανά κομμάτι: "
+              + ", ".join(f"{k} {v}" for k, v in df.groupby("split")["label_conflict"].sum().items()),
               f"Κομμένα μεγάλα κείμενα: {int(df['truncated'].sum())}",
               f"Πιθανά greeklish (χωρίς ελληνικά γράμματα): {int((df['phenomenon'] == 'greeklish_candidate').sum())}",
               "", "## Κατανομή ανά κομμάτι", "", dist.to_string(),

@@ -3,6 +3,7 @@
 Παραδείγματα:
   python src/evaluate.py --data data/dokimastika_posts.csv --split train
   python src/evaluate.py --data data/dokimastika_posts.csv --split train --pair openai__zs_el_full gemini__zs_el_full
+  python src/evaluate.py --data data/dataset.csv --split validation --no-conflicts
 
 Για κάθε αρχείο: πλήθος, έγκυρες απαντήσεις, σφάλματα, ορθότητα, macro-F1 (με 95% διάστημα bootstrap),
 macro precision και recall, ECE (όπου υπάρχουν πιθανότητες), μέση βεβαιότητα, κόστος ανά 1.000,
@@ -110,11 +111,19 @@ def main():
     ap.add_argument("--files", nargs="*", help="συγκεκριμένα αρχεία από το data/preds (χωρίς .csv)")
     ap.add_argument("--pair", nargs=2, metavar=("Α", "Β"))
     ap.add_argument("--by-phenomenon", action="store_true")
+    ap.add_argument("--no-conflicts", action="store_true",
+                    help="χωρίς τις αναρτήσεις με αντιφατική ετικέτα στα διπλά τους (label_conflict)")
     args = ap.parse_args()
 
     gold = pd.read_csv(args.data, keep_default_na=False, dtype={"id": str})
     if args.split != "all":
         gold = gold[gold["split"].isin(args.split.split(","))]
+    if args.no_conflicts:
+        if "label_conflict" not in gold.columns:
+            raise SystemExit("Το αρχείο δεδομένων δεν έχει στήλη label_conflict (τρέξε ξανά το prepare_data.py).")
+        n0 = len(gold)
+        gold = gold[gold["label_conflict"].astype(str).str.lower() != "true"]
+        print(f"Χωρίς αντιφατικές ετικέτες: {n0} → {len(gold)} αναρτήσεις\n")
     keep = ["id", "label"] + (["phenomenon"] if "phenomenon" in gold.columns else [])
     gold = gold[keep]
 
