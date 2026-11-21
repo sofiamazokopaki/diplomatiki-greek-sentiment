@@ -12,6 +12,7 @@
 | `src/providers.py` | OpenAI, Gemini, jev (και ένα ψεύτικο μοντέλο για δοκιμές). Εδώ είναι και οι τιμές |
 | `src/run_api.py` | Τρέχει ένα μοντέλο με ένα prompt σε ένα κομμάτι των δεδομένων → `data/preds` |
 | `src/evaluate.py` | Μετρικές από τα αρχεία προβλέψεων |
+| `src/plots.py` | Διαγράμματα για το κείμενο (results/figures, PNG 300 dpi και SVG) |
 | `src/cascade.py` | Καταρράκτης (jev → συμβούλιο) και συμβούλιο από τα αρχεία προβλέψεων: τ και βάρη από το validation, αναφορά στο test, σταθερότητα του τ με bootstrap. Χωρίς κόστος |
 | `src/prepare_data.py` | Από τις εξαγωγές (`data/raw/*.xlsx`) στο καθαρό `data/dataset.csv`, με διαχωρισμό ανά χρονικό παράθυρο και αναφορά στο `data/prepare_report.md` |
 | `check_setup.py` | Ελέγχει ότι όλα είναι στη θέση τους (χωρίς κόστος) |
@@ -35,6 +36,7 @@ python src/run_api.py --model gemini --prompt zs_el_full --data data/dokimastika
 python src/evaluate.py --data data/dokimastika_posts.csv --split train
 python src/evaluate.py --data data/dataset.csv --split validation --no-conflicts
 python src/cascade.py
+python src/plots.py
 python src/evaluate.py --data data/dokimastika_posts.csv --split train --pair openai__zs_el_full gemini__zs_el_full
 ```
 Αν μια εκτέλεση διακοπεί, ξανατρέχεις την ίδια εντολή και συνεχίζει από εκεί που σταμάτησε.

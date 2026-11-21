@@ -151,7 +151,7 @@ def main():
         print(f"[{cname}] τ = {tau} · σταθερότητα (300 bootstrap του validation): "
               f"90% των τ στο [{stab.quantile(0.05):.2f}, {stab.quantile(0.95):.2f}] → κλιμάκωση {esc_range[0]}–{esc_range[1]}%")
 
-        for tt in TAUS[::5] + [1.0]:
+        for tt in TAUS[::2] + [1.0]:
             p, e, c, l = run(test, first, members, w, tt)
             curves.append({"συμβούλιο": cname, "τ": tt, "κλιμάκωση_%": round(100 * e, 1),
                            "F1_test": round(f1(test["label"], p), 3), "$_ανά_1000": round(c, 4)})
@@ -159,6 +159,8 @@ def main():
     pd.set_option("display.width", 250)
     print("\n=== Test ===")
     print(pd.DataFrame(rows).to_string(index=False))
+    Path("results").mkdir(exist_ok=True)
+    pd.DataFrame(rows).to_csv("results/cascade_summary.csv", index=False)
 
     # Στατιστικοί έλεγχοι στο test (McNemar, ίδιες αναρτήσεις)
     print("\n=== McNemar στο test ===")
