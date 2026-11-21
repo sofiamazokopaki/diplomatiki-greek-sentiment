@@ -20,6 +20,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prompts import LABELS   # noqa: E402
+from providers import PRICES, cost_usd   # noqa: E402
 
 PRED_DIR = Path("data/preds")
 
@@ -80,6 +81,13 @@ def load(name, gold):
               "tokens_in", "tokens_out", "tokens_thought"]:
         df[c] = pd.to_numeric(df[c], errors="coerce")
     df["correct"] = (df["pred"] == df["label"]).astype(int)
+    # Το κόστος ξαναϋπολογίζεται από τα tokens με τις τρέχουσες τιμές του providers.py,
+    # ώστε μια διόρθωση τιμής να περνά σε όλα τα αρχεία χωρίς νέα εκτέλεση.
+    prov = path.stem.split("__")[0]
+    if prov in PRICES and PRICES[prov]["in"] is not None:
+        df["cost_usd"] = [cost_usd(prov, a or 0, b or 0, c or 0) if e == "" else float("nan")
+                          for a, b, c, e in zip(df["tokens_in"].fillna(0), df["tokens_out"].fillna(0),
+                                                df["tokens_thought"].fillna(0), df["error"])]
     return path.stem, df
 
 
