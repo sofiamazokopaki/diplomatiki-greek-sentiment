@@ -66,3 +66,8 @@ tokens_thought, latency_s, cost_usd, model, model_version, prompt, with_parent, 
   135 ομάδες από τις 751 ομάδες διπλών (18%), κυρίως στο όριο neutral/positive. Μένουν στα δεδομένα με την
   ετικέτα της παλιότερης εμφάνισης· η αξιολόγηση δίνει νούμερα με και χωρίς αυτές (`--no-conflicts`).
   Λίστα για έλεγχο: `data/conflicts.csv`. Στο validation η επίδραση είναι αμελητέα (macro-F1 ±0,003).
+
+## Production υπηρεσία (service/)
+
+Ο καταρράκτης jev → Gemini ως HTTP API (FastAPI) ή βιβλιοθήκη Python, με Dockerfile, έλεγχους και CI.
+Οδηγίες: [service/README.md](service/README.md). Δεν αλλάζει τίποτα στον κώδικα της έρευνας· παίρνει τα prompts από το src/prompts.py.

@@ -1,0 +1,9 @@
+# Λίστα επιτρεπόμενων: τίποτα δεν μπαίνει στην εικόνα εκτός από όσα αναφέρονται ρητά.
+*
+!src/prompts.py
+!src/labels.py
+!src/providers.py
+!service/
+service/tests/
+service/.env*
+**/__pycache__

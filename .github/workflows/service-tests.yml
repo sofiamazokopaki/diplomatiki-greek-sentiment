@@ -1,0 +1,15 @@
+name: service-tests
+on:
+  push:
+    paths: ["service/**", "src/prompts.py", "src/labels.py", "src/providers.py", "Dockerfile"]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r service/requirements-dev.txt
+      - run: python -m pytest service/tests -q
